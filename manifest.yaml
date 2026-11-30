@@ -2,7 +2,7 @@ name: github.com/getoutreach/stencil-golang
 ## <<Stencil::Block(keys)>>
 modules:
   - name: github.com/getoutreach/devbase
-    version: ">=2.21.0"
+    version: ">=2.41.0"
   - name: github.com/getoutreach/stencil-base
   - name: github.com/getoutreach/stencil-circleci
 type: templates,extension
