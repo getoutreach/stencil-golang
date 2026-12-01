@@ -1,11 +1,11 @@
 // Copyright 2023 Outreach Corporation. All Rights Reserved.
 
-// Description: provides tools for merging plugins.
+// Description: Provides tools for merging plugins.
+
 package plugin
 
 import (
 	"fmt"
-	"reflect"
 
 	"github.com/blang/semver/v4"
 	"github.com/getoutreach/stencil/pkg/extensions/apiv1"
@@ -34,6 +34,9 @@ import (
 //     but not in the right go.mod will be kept.
 //   - The go statement from the right go.mod file will always be used over
 //     the left go.mod file.
+//   - The toolchain statement of the right go.mod file will always be used
+//     over the left go.mod file. If the right go.mod file has no toolchain
+//     statement, the one in the left go.mod file is removed.
 func MergeGoMod(t *apiv1.TemplateFunctionExec) (string, error) { //nolint:funlen // Why: We're OK with this
 	// It's safe to assume that the arguments are in the correct order
 	// because this is validated by the native extension interface (see
@@ -45,22 +48,22 @@ func MergeGoMod(t *apiv1.TemplateFunctionExec) (string, error) { //nolint:funlen
 
 	fileNameLeft, ok := fileNameLeftInf.(string)
 	if !ok {
-		return "", fmt.Errorf("expected left go.mod file name to be of type string, got %s", reflect.TypeOf(fileNameLeftInf).String())
+		return "", fmt.Errorf("%w: expected left go.mod file name to be of type string, got %T", ErrInvalidArgumentType, fileNameLeftInf)
 	}
 
 	modFileLeft, ok := modFileLeftInf.(string)
 	if !ok {
-		return "", fmt.Errorf("expected left go.mod file to be of type string, got %s", reflect.TypeOf(modFileLeftInf).String())
+		return "", fmt.Errorf("%w: expected left go.mod file to be of type string, got %T", ErrInvalidArgumentType, modFileLeftInf)
 	}
 
 	fileNameRight, ok := fileNameRightInf.(string)
 	if !ok {
-		return "", fmt.Errorf("expected right go.mod file name to be of type string, got %s", reflect.TypeOf(fileNameRightInf).String())
+		return "", fmt.Errorf("%w: expected right go.mod file name to be of type string, got %T", ErrInvalidArgumentType, fileNameRightInf)
 	}
 
 	modFileRight, ok := modFileRightInf.(string)
 	if !ok {
-		return "", fmt.Errorf("expected right go.mod file to be of type string, got %s", reflect.TypeOf(modFileRightInf).String())
+		return "", fmt.Errorf("%w: expected right go.mod file to be of type string, got %T", ErrInvalidArgumentType, modFileRightInf)
 	}
 
 	leftMod, err := modfile.Parse(fileNameLeft, []byte(modFileLeft), nil)
@@ -134,8 +137,11 @@ func MergeGoMod(t *apiv1.TemplateFunctionExec) (string, error) { //nolint:funlen
 		return "", errors.Wrap(err, "failed to set go version")
 	}
 
-	// Always use the toolchain from the right hand go.mod
-	if err := leftMod.AddToolchainStmt(rightMod.Toolchain.Name); err != nil {
+	// No right hand toolchain: it is implied by the go statement, so drop
+	// the left hand one.
+	if rightMod.Toolchain == nil {
+		leftMod.DropToolchainStmt()
+	} else if err := leftMod.AddToolchainStmt(rightMod.Toolchain.Name); err != nil {
 		return "", errors.Wrap(err, "failed to set toolchain")
 	}
 

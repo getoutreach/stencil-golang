@@ -49,12 +49,17 @@ arguments:
     description: Deprecated, denotes this is an open source repository.
     deprecated: "definition migrated to github.com/getoutreach/stencil-base"
   releaseOptions.enabled:
-    description: (From stencil-base) Whether the repository makes releases.
+    from: github.com/getoutreach/stencil-base
+  releaseOptions.enableCLIs:
+    description: Whether to release CLIs defined in `commands` as versioned binaries (assumes that `releaseOptions.enabled` is true).
     schema:
       type: boolean
     default: true
+  releaseOptions.force:
+    schema:
+      type: boolean
+    description: If this is set to true the `make release` step and assets declaration in .releaserc.yaml will render regardless of other arguments.
   commands:
-    refines: github.com/getoutreach/stencil-base
     schema:
       type: array
       items:
@@ -159,7 +164,7 @@ arguments:
       type: boolean
   versions.go:
     description: Go version to use
-    default: "1.25.7"
+    default: "1.27.4"
     schema:
       type:
         - string
@@ -212,17 +217,25 @@ arguments:
       enum:
         - gofmt
         - gofumpt
-  go.stanza:
-    description: Go stanza version
-    default: "1.25.0"
-    schema:
-      type:
-        - string
   go.linters.strict:
     description: Enable a stricter set of golangci-lint linters and rules for higher code quality enforcement.
     default: false
     schema:
       type: boolean
+  go.stanza:
+    description: Overrides the version in the go directive of go.mod. Defaults to versions.go.
+    default: ""
+    schema:
+      type:
+        - string
+  go.testLibraryPreference:
+    description: Whether the generated AGENTS.md instructs agents to prefer `gotest.tools/v3/assert` (`gotest.tools`, default) or `github.com/stretchr/testify` (`testify`) in tests.
+    default: gotest.tools
+    schema:
+      type: string
+      enum:
+        - gotest.tools
+        - testify
   # HPA fields
   hpa.enabled:
     description: Enable HPA for the primary deployment
@@ -282,6 +295,11 @@ arguments:
     schema:
       type: boolean
     description: "Only applicable when `service` is true. This is a flag to enable topology aware routing in K8s for your service."
+  kubernetes.istioWaypoint.enabled:
+    schema:
+      type: boolean
+    default: true
+    description: "Only applicable when `service` is true and `grpc` is in serviceActivities. Enables an Istio Waypoint proxy for gRPC services outside of development to improve load balancing across pods (DT-5423). Set to false to opt out."
   kubernetes.useK8sYamlParser:
     description: Use the k8s YAML parser to load service config instead of the default used by the gobox cfg package.
     schema:
