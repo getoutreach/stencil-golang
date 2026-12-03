@@ -109,11 +109,6 @@ linters:
     goconst:
       min-len: 3
       min-occurrences: 3
-      # Keep the detection scope of goconst 1.8.2 (golangci-lint <= 2.11). Since
-      # goconst 1.9.0 (golangci-lint >= 2.12), strings inside composite literals
-      # (e.g. []string{"https"}, T{Scheme: "https"}) are also counted, which flags
-      # trivial repeated values. This option replaces the golangci-lint default
-      # (["call"]), so "call" must stay in the list. Requires golangci-lint >= 2.13.
       exclude-types:
         - call
         - compositelit
