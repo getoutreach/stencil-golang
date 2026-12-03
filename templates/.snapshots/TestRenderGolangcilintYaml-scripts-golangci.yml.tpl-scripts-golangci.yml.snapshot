@@ -61,8 +61,8 @@ linters:
       min-len: 3
       min-occurrences: 3
       exclude-types:
-        - call
-        - compositelit
+        - Call
+        - CompositeLit
     gocritic:
       disabled-checks:
         - whyNoLint # Doesn't seem to work properly
