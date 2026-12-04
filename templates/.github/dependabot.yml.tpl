@@ -12,6 +12,9 @@ updates:
         - "github.com/{{ .Runtime.Box.Org }}/*"
     # stencil-golang managed dependencies
     ignore:
+{{- range $deps.warnings }}
+      # WARNING: {{ . }}
+{{- end }}
 {{- range $name, $_ := $deps.go }}
       - dependency-name: {{ $name }}
 {{- end }}

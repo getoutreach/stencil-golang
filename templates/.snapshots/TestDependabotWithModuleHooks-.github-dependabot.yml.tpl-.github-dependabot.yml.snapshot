@@ -1,0 +1,79 @@
+(*codegen.File)(
+version: 2
+updates:
+  # Golang dependencies
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
+      exclude:
+        - "github.com/getoutreach/*"
+    # stencil-golang managed dependencies
+    ignore:
+      # WARNING: module hooks request several versions of a.example/alpha (v1.10.0, v1.9.0), using v1.10.0
+      # WARNING: module hooks request several versions of b.example/beta (v2.0.0, v2.0.0+incompatible), using v2.0.0
+      - dependency-name: a.example/alpha
+      - dependency-name: b.example/beta
+      - dependency-name: github.com/getoutreach/gobox
+      - dependency-name: github.com/getoutreach/orgservice
+      - dependency-name: github.com/getoutreach/services
+      - dependency-name: github.com/getoutreach/stencil-golang/pkg
+      - dependency-name: google.golang.org/grpc
+      - dependency-name: z.example/zed
+      ## <<Stencil::Block(dependabotGoIgnore)>>
+
+      ## <</Stencil::Block>>
+
+  # Ignore semantic-release, this code is only executed in CI.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
+      exclude:
+        - "@getoutreach/*"
+    ignore:
+      - dependency-name: "*"
+  # Node client for gRPC services
+  - package-ecosystem: "npm"
+    directory: "/api/clients/node"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
+      exclude:
+        - "@getoutreach/*"
+    # stencil-golang managed dependencies
+    ignore:
+      - dependency-name: "@getoutreach/find"
+      - dependency-name: "@getoutreach/grpc-client"
+      - dependency-name: "@getoutreach/oxlint-config"
+      - dependency-name: "@grpc/grpc-js"
+      - dependency-name: "@scope/alpha"
+      - dependency-name: "@scope/zed"
+      - dependency-name: "@types/google-protobuf"
+      - dependency-name: "@types/jest"
+      - dependency-name: "@types/node"
+      - dependency-name: "alpha"
+      - dependency-name: "google-protobuf"
+      - dependency-name: "grpc-tools"
+      - dependency-name: "grpc_tools_node_protoc_ts"
+      - dependency-name: "jest"
+      - dependency-name: "npm-run-all"
+      - dependency-name: "oxlint"
+      - dependency-name: "prettier"
+      - dependency-name: "ts-enum-util"
+      - dependency-name: "ts-jest"
+      - dependency-name: "ts-node"
+      - dependency-name: "tsconfig-paths"
+      - dependency-name: "typescript"
+      - dependency-name: "winston"
+      - dependency-name: "zeta"
+
+  ## <<Stencil::Block(dependabotPackageManagers)>>
+
+  ## <</Stencil::Block>>
+)

@@ -1,6 +1,7 @@
 (*codegen.File)(
 go:
-  a.example/alpha v2.0.0
+  a.example/alpha v1.10.0
+  b.example/beta v2.0.0
   github.com/getoutreach/gobox v9.9.9
   github.com/getoutreach/stencil-golang/pkg v0.0.0-20261006153409-014647f9a514
   z.example/zed v1.0.0
@@ -30,4 +31,7 @@ nodejs devDependencies:
   tsconfig-paths ^3.9.0
   typescript ^4.9.5
   zeta ^1.0.0
+warnings:
+  module hooks request several versions of a.example/alpha (v1.10.0, v1.9.0), using v1.10.0
+  module hooks request several versions of b.example/beta (v2.0.0, v2.0.0+incompatible), using v2.0.0
 )

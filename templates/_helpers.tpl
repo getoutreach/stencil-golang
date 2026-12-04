@@ -126,29 +126,52 @@ secrets:
 {{- end }}
 {{- end }}
 
-# Adds the entries of a module hook to a map of dependencies keyed by name. An
-# entry replaces a built-in dependency with the same name. Two entries with the
-# same name and different versions fail the render, because the version used
-# would otherwise depend on the order in which the modules are processed.
+# Adds the entries of a module hook to the "into" map of dependencies keyed by
+# name. An entry replaces a built-in dependency with the same name. Entries with
+# the same name and different versions are resolved the same way in every run,
+# whatever the order of the modules. If "highest" is set, the highest semantic
+# version wins and a message is added to the "warnings" map. Versions that are
+# equal as semantic versions, such as v2.0.0 and v2.0.0+incompatible, resolve to
+# the first one in alphabetical order. Otherwise the render fails, because
+# version ranges cannot be ordered.
 {{- define "addDependencyHook" }}
-{{- $seen := dict }}
+{{- $_ := "" }}
+{{- $versions := dict }}
 {{- range stencil.GetModuleHook .hook }}
-{{- $version := toString .version }}
-{{- if and (hasKey $seen .name) (ne (get $seen .name) $version) }}
-{{- fail (printf "module hook %q has conflicting versions for %q: %s and %s" $.hook .name (get $seen .name) $version) }}
+{{- $known := get $versions .name | default (list) }}
+{{- if not (has (toString .version) $known) }}
+{{- $_ = set $versions .name (append $known (toString .version)) }}
 {{- end }}
-{{- $_ := set $seen .name $version }}
-{{- $_ = set $.into .name (dict "version" .version) }}
+{{- end }}
+{{- range $name, $known := $versions }}
+{{- $sorted := sortAlpha $known }}
+{{- $version := index $sorted 0 }}
+{{- if gt (len $sorted) 1 }}
+{{- $list := join ", " $sorted }}
+{{- if not $.highest }}
+{{- fail (printf "module hook %q has conflicting versions for %q: %s" $.hook $name $list) }}
+{{- end }}
+{{- range $sorted }}
+{{- if gt ((semver .).Compare (semver $version)) 0 }}
+{{- $version = . }}
+{{- end }}
+{{- end }}
+{{- $_ = set $.warnings (printf "module hooks request several versions of %s (%s), using %s" $name $list $version) true }}
+{{- end }}
+{{- $_ = set $.into $name (dict "version" $version) }}
 {{- end }}
 {{- end }}
 
 # Dependencies for the service. Entries are keyed by name, so ranging over them
-# gives a sorted and deterministic order.
+# gives a sorted and deterministic order. The "warnings" list describes version
+# conflicts between module hooks that were resolved by taking the highest version.
 {{- define "dependencies" }}
 {{- $deps := stencil.ApplyTemplate "staticDependencies" | fromYaml }}
-{{- $_ := stencil.ApplyTemplate "addDependencyHook" (dict "hook" "go_modules" "into" $deps.go) }}
+{{- $warnings := dict }}
+{{- $_ := stencil.ApplyTemplate "addDependencyHook" (dict "hook" "go_modules" "into" $deps.go "highest" true "warnings" $warnings) }}
 {{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules" "into" $deps.nodejs.dependencies) }}
 {{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules_dev" "into" $deps.nodejs.devDependencies) }}
+{{- $_ = set $deps "warnings" (keys $warnings | sortAlpha) }}
 {{- toYaml $deps }}
 {{- end }}
 
