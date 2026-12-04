@@ -126,9 +126,34 @@ secrets:
 {{- end }}
 {{- end }}
 
-# Dependencies for the service, keyed by name so that consumers range over them
-# in sorted order, which keeps the rendered output deterministic.
+# Adds the entries of a module hook to a map of dependencies keyed by name. An
+# entry replaces a built-in dependency with the same name. Two entries with the
+# same name and different versions fail the render, because the version used
+# would otherwise depend on the order in which the modules are processed.
+{{- define "addDependencyHook" }}
+{{- $seen := dict }}
+{{- range stencil.GetModuleHook .hook }}
+{{- $version := toString .version }}
+{{- if and (hasKey $seen .name) (ne (get $seen .name) $version) }}
+{{- fail (printf "module hook %q has conflicting versions for %q: %s and %s" $.hook .name (get $seen .name) $version) }}
+{{- end }}
+{{- $_ := set $seen .name $version }}
+{{- $_ = set $.into .name (dict "version" .version) }}
+{{- end }}
+{{- end }}
+
+# Dependencies for the service. Entries are keyed by name, so ranging over them
+# gives a sorted and deterministic order.
 {{- define "dependencies" }}
+{{- $deps := stencil.ApplyTemplate "staticDependencies" | fromYaml }}
+{{- $_ := stencil.ApplyTemplate "addDependencyHook" (dict "hook" "go_modules" "into" $deps.go) }}
+{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules" "into" $deps.nodejs.dependencies) }}
+{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules_dev" "into" $deps.nodejs.devDependencies) }}
+{{- toYaml $deps }}
+{{- end }}
+
+# Dependencies that stencil-golang always adds, before module hooks are applied.
+{{- define "staticDependencies" }}
 go:
   github.com/getoutreach/gobox:
     version: v1.120.1
@@ -172,11 +197,6 @@ go:
     version: v0.19.0
 {{- end }}
 
-{{- range stencil.GetModuleHook "go_modules" }}
-  {{ .name | quote }}:
-    version: {{ .version }}
-{{- end }}
-
 nodejs:
   dependencies:
     "@grpc/grpc-js":
@@ -194,10 +214,6 @@ nodejs:
       version: ^4.0.2
     winston:
       version: ^3.13.0
-{{- range stencil.GetModuleHook "js_modules" }}
-    {{ .name | quote }}:
-      version: {{ .version }}
-{{- end }}
   devDependencies:
     "@getoutreach/oxlint-config":
       version: ^1.0.0
@@ -225,10 +241,6 @@ nodejs:
       version: ^3.9.0
     typescript:
       version: ^4.9.5
-{{- range stencil.GetModuleHook "js_modules_dev" }}
-    {{ .name | quote }}:
-      version: {{ .version }}
-{{- end }}
   yarnResolutions:
     grpc_tools_node_protoc_ts/handlebars:
       version: ^4.7.9
