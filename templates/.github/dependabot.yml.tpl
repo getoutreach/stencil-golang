@@ -46,7 +46,7 @@ updates:
         - "@{{ .Runtime.Box.Org }}/*"
     # stencil-golang managed dependencies
     ignore:
-{{- range $name, $_ := merge (dict) $deps.nodejs.dependencies $deps.nodejs.devDependencies }}
+{{- range $name := keys $deps.nodejs.dependencies $deps.nodejs.devDependencies | uniq | sortAlpha }}
       - dependency-name: {{ $name | quote }}
 {{- end }}
 {{- end }}
