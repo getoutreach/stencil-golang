@@ -12,8 +12,6 @@ updates:
         - "github.com/getoutreach/*"
     # stencil-golang managed dependencies
     ignore:
-      # WARNING: module hooks request several versions of a.example/alpha (v1.10.0, v1.9.0), using v1.10.0
-      # WARNING: module hooks request several versions of b.example/beta (v2.0.0, v2.0.0+incompatible), using v2.0.0
       - dependency-name: a.example/alpha
       - dependency-name: b.example/beta
       - dependency-name: github.com/getoutreach/gobox
