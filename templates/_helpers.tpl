@@ -126,109 +126,139 @@ secrets:
 {{- end }}
 {{- end }}
 
-# Dependencies for the service
+# Adds the entries of a module hook to the "into" map of dependencies keyed by
+# name. An entry replaces a built-in dependency with the same name. Entries with
+# the same name and different versions are resolved the same way in every run,
+# whatever the order of the modules. If "highest" is set, the highest semantic
+# version wins. Versions that are equal as semantic versions, such as v2.0.0 and
+# v2.0.0+incompatible, resolve to the first one in alphabetical order. Otherwise
+# the render fails, because version ranges cannot be ordered.
+{{- define "addDependencyHook" }}
+{{- $_ := "" }}
+{{- $versions := dict }}
+{{- range stencil.GetModuleHook .hook }}
+{{- $known := get $versions .name | default (list) }}
+{{- if not (has (toString .version) $known) }}
+{{- $_ = set $versions .name (append $known (toString .version)) }}
+{{- end }}
+{{- end }}
+{{- range $name, $known := $versions }}
+{{- $sorted := sortAlpha $known }}
+{{- $version := index $sorted 0 }}
+{{- if gt (len $sorted) 1 }}
+{{- if not $.highest }}
+{{- fail (printf "module hook %q has conflicting versions for %q: %s" $.hook $name (join ", " $sorted)) }}
+{{- end }}
+{{- range $sorted }}
+{{- if gt ((semver .).Compare (semver $version)) 0 }}
+{{- $version = . }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- $_ = set $.into $name (dict "version" $version) }}
+{{- end }}
+{{- end }}
+
+# Dependencies for the service. Entries are keyed by name, so ranging over them
+# gives a sorted and deterministic order.
 {{- define "dependencies" }}
+{{- $deps := stencil.ApplyTemplate "staticDependencies" | fromYaml }}
+{{- $_ := stencil.ApplyTemplate "addDependencyHook" (dict "hook" "go_modules" "into" $deps.go "highest" true) }}
+{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules" "into" $deps.nodejs.dependencies) }}
+{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules_dev" "into" $deps.nodejs.devDependencies) }}
+{{- toYaml $deps }}
+{{- end }}
+
+# Dependencies that stencil-golang always adds, before module hooks are applied.
+{{- define "staticDependencies" }}
 go:
-- name: github.com/getoutreach/gobox
-  version: v1.120.1
-- name: github.com/getoutreach/stencil-golang/pkg
-  # To obtain, set `github.com/getoutreach/stencil-golang/pkg` to 'main'
-  # in a go.mod and run `go mod tidy`.
-  version: v0.0.0-20261006153409-014647f9a514
+  github.com/getoutreach/gobox:
+    version: v1.120.1
+  github.com/getoutreach/stencil-golang/pkg:
+    # To obtain, set `github.com/getoutreach/stencil-golang/pkg` to 'main'
+    # in a go.mod and run `go mod tidy`.
+    version: v0.0.0-20261006153409-014647f9a514
 
 {{- if has "grpc" (stencil.Arg "serviceActivities") }}
-- name: google.golang.org/grpc
-  version: v1.37.0
-- name: github.com/getoutreach/orgservice
-  version: v1.148.6
-  # Used for grpcx
-- name: github.com/getoutreach/services
-  version: v1.218.0
+  google.golang.org/grpc:
+    version: v1.37.0
+  github.com/getoutreach/orgservice:
+    version: v1.148.6
+    # Used for grpcx
+  github.com/getoutreach/services:
+    version: v1.218.0
 {{- end }}
 {{- if has "http" (stencil.Arg "serviceActivities") }}
-- name: github.com/getoutreach/httpx
-  version: v1.17.7
+  github.com/getoutreach/httpx:
+    version: v1.17.7
 {{- end }}
 
 {{- if stencil.Arg "commands" }}
 {{- if eq (stencil.Arg "versions.urfave-cli") "v3" }}
-- name: github.com/urfave/cli/v3
-  version: v3.3.3
+  github.com/urfave/cli/v3:
+    version: v3.3.3
 {{- else }}
-- name: github.com/urfave/cli/v2
-  version: v2.16.3
+  github.com/urfave/cli/v2:
+    version: v2.16.3
 {{- end }}
 {{- end }}
 
 {{- if stencil.Arg "kubernetes.groups" }}
-- name: github.com/getoutreach/k8slib
-  version: v1.0.0
-- name: k8s.io/apimachinery
-  version: v0.31.3
-- name: k8s.io/client-go
-  version: v0.31.0
-- name: sigs.k8s.io/controller-runtime
-  version: v0.19.0
-{{- end }}
-
-{{- range stencil.GetModuleHook "go_modules" }}
-- name: {{ .name }}
-  version: {{ .version }}
+  github.com/getoutreach/k8slib:
+    version: v1.0.0
+  k8s.io/apimachinery:
+    version: v0.31.3
+  k8s.io/client-go:
+    version: v0.31.0
+  sigs.k8s.io/controller-runtime:
+    version: v0.19.0
 {{- end }}
 
 nodejs:
   dependencies:
-  - name: "@grpc/grpc-js"
-    # This version should be synced with the same dependency in @getoutreach/grpc-client
-    version: "1.8.22"
-  - name: "@getoutreach/grpc-client"
-    version: ^2.4.0
-  - name: "@getoutreach/find"
-    version: ^1.1.0
-  - name: "@types/google-protobuf"
-    version: ^3.15.0
-  - name: google-protobuf
-    version: ^3.15.0
-  - name: ts-enum-util
-    version: ^4.0.2
-  - name: winston
-    version: ^3.13.0
-{{- range stencil.GetModuleHook "js_modules" }}
-  - name: {{ .name }}
-    version: {{ .version }}
-{{- end }}
+    "@grpc/grpc-js":
+      # This version should be synced with the same dependency in @getoutreach/grpc-client
+      version: "1.8.22"
+    "@getoutreach/grpc-client":
+      version: ^2.4.0
+    "@getoutreach/find":
+      version: ^1.1.0
+    "@types/google-protobuf":
+      version: ^3.15.0
+    google-protobuf:
+      version: ^3.15.0
+    ts-enum-util:
+      version: ^4.0.2
+    winston:
+      version: ^3.13.0
   devDependencies:
-  - name: "@getoutreach/oxlint-config"
-    version: ^1.0.0
-  - name: "@types/jest"
-    version: ^26.0.15
-  - name: "@types/node"
-    version: ^22.18.3
-  - name: grpc-tools
-    version: ^1.12.4
-  - name: grpc_tools_node_protoc_ts
-    version: ^5.0.1
-  - name: jest
-    version: ^26.6.3
-  - name: npm-run-all
-    version: ^4.1.5
-  - name: oxlint
-    version: ^1.58.0
-  - name: prettier
-    version: ^3.0.0
-  - name: ts-jest
-    version: ^26.4.4
-  - name: ts-node
-    version: ^9.0.0
-  - name: tsconfig-paths
-    version: ^3.9.0
-  - name: typescript
-    version: ^4.9.5
-{{- range stencil.GetModuleHook "js_modules_dev" }}
-  - name: {{ .name }}
-    version: {{ .version }}
-{{- end }}
+    "@getoutreach/oxlint-config":
+      version: ^1.0.0
+    "@types/jest":
+      version: ^26.0.15
+    "@types/node":
+      version: ^22.18.3
+    grpc-tools:
+      version: ^1.12.4
+    grpc_tools_node_protoc_ts:
+      version: ^5.0.1
+    jest:
+      version: ^26.6.3
+    npm-run-all:
+      version: ^4.1.5
+    oxlint:
+      version: ^1.58.0
+    prettier:
+      version: ^3.0.0
+    ts-jest:
+      version: ^26.4.4
+    ts-node:
+      version: ^9.0.0
+    tsconfig-paths:
+      version: ^3.9.0
+    typescript:
+      version: ^4.9.5
   yarnResolutions:
-  - name: grpc_tools_node_protoc_ts/handlebars
-    version: ^4.7.9
+    grpc_tools_node_protoc_ts/handlebars:
+      version: ^4.7.9
 {{- end }}

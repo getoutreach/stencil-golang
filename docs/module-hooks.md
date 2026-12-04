@@ -15,6 +15,8 @@ Add a dependency to this service. This dependency will be ignored by dependency 
 > [!NOTE]
 > Optional dependencies can also be defined with this hook, as `go mod tidy` will prune any unused dependencies.
 
+Dependencies are keyed by name. An entry replaces a dependency with the same name that stencil-golang adds itself. If several `go_modules` entries have the same name and different versions, the highest semantic version is used. For `js_modules` and `js_modules_dev`, version ranges cannot be ordered, so entries with the same name and different versions fail the render with an error that names the hook and the versions. The generated `.github/dependabot.yml` and `api/clients/node/package.hjson` list dependencies in alphabetical order.
+
 ```yaml
 {{- define "deps" -}}
 - name: a-module
@@ -29,7 +31,7 @@ Add a dependency to this service. This dependency will be ignored by dependency 
 
 **File**: `_helpers.tpl`
 
-Equivalent `go_modules` but for JavaScript (node).
+Equivalent `go_modules` but for JavaScript (node). Entries with the same name and different versions fail the render, as described under `go_modules`.
 
 ### `js_modules_dev`
 
@@ -37,7 +39,7 @@ Equivalent `go_modules` but for JavaScript (node).
 
 **File**: `_helpers.tpl`
 
-Equivalent `go_modules` but for JavaScript (node), dev dependencies.
+Equivalent `go_modules` but for JavaScript (node), dev dependencies. Entries with the same name and different versions fail the render, as described under `go_modules`.
 
 ### `vaultSecrets`
 

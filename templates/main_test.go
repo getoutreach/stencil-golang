@@ -180,10 +180,11 @@ func TestDevenvYaml(t *testing.T) {
 		"service": true,
 		"dependencies": map[string]any{
 			"required": []any{
-				"abc",
 				"def",
+				"abc",
 			},
 			"optional": []any{
+				"jkl",
 				"ghi",
 			},
 		},

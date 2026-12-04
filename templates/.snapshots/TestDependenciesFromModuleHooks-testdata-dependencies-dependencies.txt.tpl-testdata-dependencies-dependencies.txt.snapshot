@@ -1,0 +1,34 @@
+(*codegen.File)(
+go:
+  a.example/alpha v1.10.0
+  b.example/beta v2.0.0
+  github.com/getoutreach/gobox v9.9.9
+  github.com/getoutreach/stencil-golang/pkg v0.0.0-20261006153409-014647f9a514
+  z.example/zed v1.0.0
+nodejs dependencies:
+  @getoutreach/find ^1.1.0
+  @getoutreach/grpc-client ^2.4.0
+  @grpc/grpc-js 1.8.22
+  @scope/alpha ^2.0.0
+  @scope/zed ^1.0.0
+  @types/google-protobuf ^3.15.0
+  google-protobuf ^3.15.0
+  ts-enum-util ^4.0.2
+  winston ^3.13.0
+nodejs devDependencies:
+  @getoutreach/oxlint-config ^1.0.0
+  @types/jest ^26.0.15
+  @types/node ^22.18.3
+  alpha ^2.0.0
+  grpc-tools ^1.12.4
+  grpc_tools_node_protoc_ts ^5.0.1
+  jest ^26.6.3
+  npm-run-all ^4.1.5
+  oxlint ^1.58.0
+  prettier ^3.0.0
+  ts-jest ^26.4.4
+  ts-node ^9.0.0
+  tsconfig-paths ^3.9.0
+  typescript ^4.9.5
+  zeta ^1.0.0
+)

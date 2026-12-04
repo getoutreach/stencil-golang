@@ -1,4 +1,5 @@
 {{- $_ := stencil.ApplyTemplate "skipGrpcClient" "node" -}}
+{{- $deps := stencil.ApplyTemplate "dependencies" | fromYaml -}}
 {
   // This file is not automatically turned into package.json
   // In order to do so, run: `make gogenerate` in the root
@@ -20,23 +21,22 @@
     // <<Stencil::Block(nodeDependencies)>>
 {{ file.Block "nodeDependencies" }}
     // <</Stencil::Block>>
-  {{- range $d := (stencil.ApplyTemplate "dependencies" | fromYaml).nodejs.dependencies }}
-    "{{ $d.name }}": "{{ $d.version }}",
+  {{- range $name, $d := $deps.nodejs.dependencies }}
+    "{{ $name }}": "{{ $d.version }}",
   {{- end }}
   },
   "devDependencies": {
     // <<Stencil::Block(nodeDevDependencies)>>
 {{ file.Block "nodeDevDependencies" }}
     // <</Stencil::Block>>
-  {{- range $d := (stencil.ApplyTemplate "dependencies" | fromYaml).nodejs.devDependencies }}
-    "{{ $d.name }}": "{{ $d.version }}",
+  {{- range $name, $d := $deps.nodejs.devDependencies }}
+    "{{ $name }}": "{{ $d.version }}",
   {{- end }}
   },
-{{- $yarnResolutions := (stencil.ApplyTemplate "dependencies" | fromYaml).nodejs.yarnResolutions }}
-{{- if not (empty $yarnResolutions) }}
+{{- if not (empty $deps.nodejs.yarnResolutions) }}
   "resolutions": {
-  {{- range $resolution := $yarnResolutions }}
-    {{ $resolution.name | quote }}: {{ $resolution.version | quote }}
+  {{- range $name, $resolution := $deps.nodejs.yarnResolutions }}
+    {{ $name | quote }}: {{ $resolution.version | quote }}
   {{- end }}
   },
 {{- end }}

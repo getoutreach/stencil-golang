@@ -23,10 +23,11 @@ func stencilArgs(extraArgs map[string]any) map[string]any {
 }
 
 // newStencilTest creates a new stencil test instance with the provided
-// template filename and extra arguments merged with the base arguments.
-func newStencilTest(t *testing.T, templateFilename string, args map[string]any) *stenciltest.Template {
+// template filename and extra arguments merged with the base arguments. The
+// extra templates are rendered with it, for example to add module hooks.
+func newStencilTest(t *testing.T, templateFilename string, args map[string]any, extraTemplates ...string) *stenciltest.Template {
 	t.Helper()
-	st := stenciltest.New(t, templateFilename, "_helpers.tpl")
+	st := stenciltest.New(t, templateFilename, append([]string{"_helpers.tpl"}, extraTemplates...)...)
 	st.Args(stencilArgs(args))
 	return st
 }
