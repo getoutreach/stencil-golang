@@ -30,8 +30,8 @@ github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSs
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeORc=
 github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
-github.com/getoutreach/gobox v1.120.1 h1:uQ59eb7g2k0GEv5MUi8sP/f0nW1gYz62B4+NfMFzlLs=
-github.com/getoutreach/gobox v1.120.1/go.mod h1:3Yy7NJjxbHBb4yJneeBOahABfRFd+ebVqbfsbmiwUeM=
+github.com/getoutreach/gobox v1.121.0 h1:5BFtQZGG8T6BQLK2LTsYAkNIyUbzn5EU6w6Hig/xI0E=
+github.com/getoutreach/gobox v1.121.0/go.mod h1:3Yy7NJjxbHBb4yJneeBOahABfRFd+ebVqbfsbmiwUeM=
 github.com/go-logfmt/logfmt v0.6.1 h1:4hvbpePJKnIzH1B+8OR/JPbTx37NktoI9LE2QZBBkvE=
 github.com/go-logfmt/logfmt v0.6.1/go.mod h1:EV2pOAQoZaT1ZXZbqDl5hrymndi4SY9ED9/z6CO0XAk=
 github.com/go-logr/logr v1.2.2/go.mod h1:jdQByPbusPIv2/zmleS9BjJVeZ6kBagPoEUsqbVz/1A=

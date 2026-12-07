@@ -1,10 +1,10 @@
 module github.com/getoutreach/stencil-golang/pkg
 
-go 1.25.7
+go 1.27.4
 
 require (
 	github.com/KimMachineGun/automemlimit v1.0.0
-	github.com/getoutreach/gobox v1.120.1
+	github.com/getoutreach/gobox v1.121.0
 	go.uber.org/automaxprocs v1.6.0
 )
 
