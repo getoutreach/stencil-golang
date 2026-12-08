@@ -13,7 +13,7 @@
     "laktak.hjson",
     {{- end }}
 
-    {{- range (stencil.GetModuleHook "vscode/additional-extensions") }}
+    {{- range sortAlpha (stencil.GetModuleHook "vscode/additional-extensions") }}
     {{ . }}
     {{- end }}
 

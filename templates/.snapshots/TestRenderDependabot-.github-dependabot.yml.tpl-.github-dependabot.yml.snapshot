@@ -13,10 +13,10 @@ updates:
     # stencil-golang managed dependencies
     ignore:
       - dependency-name: github.com/getoutreach/gobox
-      - dependency-name: github.com/getoutreach/stencil-golang/pkg
-      - dependency-name: google.golang.org/grpc
       - dependency-name: github.com/getoutreach/orgservice
       - dependency-name: github.com/getoutreach/services
+      - dependency-name: github.com/getoutreach/stencil-golang/pkg
+      - dependency-name: google.golang.org/grpc
       ## <<Stencil::Block(dependabotGoIgnore)>>
 
       ## <</Stencil::Block>>
@@ -43,26 +43,26 @@ updates:
         - "@getoutreach/*"
     # stencil-golang managed dependencies
     ignore:
-      - dependency-name: "@grpc/grpc-js"
-      - dependency-name: "@getoutreach/grpc-client"
       - dependency-name: "@getoutreach/find"
-      - dependency-name: "@types/google-protobuf"
-      - dependency-name: "google-protobuf"
-      - dependency-name: "ts-enum-util"
-      - dependency-name: "winston"
+      - dependency-name: "@getoutreach/grpc-client"
       - dependency-name: "@getoutreach/oxlint-config"
+      - dependency-name: "@grpc/grpc-js"
+      - dependency-name: "@types/google-protobuf"
       - dependency-name: "@types/jest"
       - dependency-name: "@types/node"
+      - dependency-name: "google-protobuf"
       - dependency-name: "grpc-tools"
       - dependency-name: "grpc_tools_node_protoc_ts"
       - dependency-name: "jest"
       - dependency-name: "npm-run-all"
       - dependency-name: "oxlint"
       - dependency-name: "prettier"
+      - dependency-name: "ts-enum-util"
       - dependency-name: "ts-jest"
       - dependency-name: "ts-node"
       - dependency-name: "tsconfig-paths"
       - dependency-name: "typescript"
+      - dependency-name: "winston"
 
   ## <<Stencil::Block(dependabotPackageManagers)>>
 

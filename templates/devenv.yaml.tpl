@@ -5,7 +5,7 @@ service: {{ stencil.Arg "service" }}
 dependencies:
 {{- if stencil.GetModuleHook "devenv.dependencies.optional" }}
   optional:
-  {{- range (stencil.GetModuleHook "devenv.dependencies.optional") }}
+  {{- range sortAlpha (stencil.GetModuleHook "devenv.dependencies.optional") }}
     - "{{ . }}"
   {{- end }}
 {{- else }}
@@ -14,7 +14,7 @@ dependencies:
 {{- end }}
 {{- if stencil.GetModuleHook "devenv.dependencies.required" }}
   required:
-  {{- range (stencil.GetModuleHook "devenv.dependencies.required") }}
+  {{- range sortAlpha (stencil.GetModuleHook "devenv.dependencies.required") }}
     - "{{ . }}"
   {{- end }}
 {{- else }}

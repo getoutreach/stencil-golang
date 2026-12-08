@@ -2,7 +2,8 @@
 dependencies:
   optional:
     - "ghi"
+    - "jkl"
   required:
-    - "def"
     - "abc"
+    - "def"
 )

@@ -5,8 +5,8 @@ module github.com/{{ .Runtime.Box.Org }}/{{ .Config.Name }}
 go {{ (stencil.Arg "go.stanza") | default (stencil.ApplyTemplate "goVersion" | trim) }}
 
 require (
-	{{- range $d := (stencil.ApplyTemplate "dependencies" | fromYaml).go }}
-	{{ $d.name }} {{ $d.version }}
+	{{- range $name, $d := (stencil.ApplyTemplate "dependencies" | fromYaml).go }}
+	{{ $name }} {{ $d.version }}
 	{{- end }}
 )
 

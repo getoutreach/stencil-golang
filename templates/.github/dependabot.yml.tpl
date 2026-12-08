@@ -12,12 +12,8 @@ updates:
         - "github.com/{{ .Runtime.Box.Org }}/*"
     # stencil-golang managed dependencies
     ignore:
-{{- $goDeps := list -}}
-{{- range $d := $deps.go }}
-{{- if not (has $d.name $goDeps) }}
-{{- $goDeps = append $goDeps $d.name }}
-      - dependency-name: {{ $d.name }}
-{{- end }}
+{{- range $name, $_ := $deps.go }}
+      - dependency-name: {{ $name }}
 {{- end }}
       ## <<Stencil::Block(dependabotGoIgnore)>>
 {{ file.Block "dependabotGoIgnore" }}
@@ -47,8 +43,8 @@ updates:
         - "@{{ .Runtime.Box.Org }}/*"
     # stencil-golang managed dependencies
     ignore:
-{{- range $d := (concat $deps.nodejs.dependencies $deps.nodejs.devDependencies) }}
-      - dependency-name: {{ $d.name | quote }}
+{{- range $name := keys $deps.nodejs.dependencies $deps.nodejs.devDependencies | uniq | sortAlpha }}
+      - dependency-name: {{ $name | quote }}
 {{- end }}
 {{- end }}
 

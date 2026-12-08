@@ -19,9 +19,9 @@
     // <<Stencil::Block(nodeDependencies)>>
 
     // <</Stencil::Block>>
-    "@grpc/grpc-js": "1.8.22",
-    "@getoutreach/grpc-client": "^2.4.0",
     "@getoutreach/find": "^1.1.0",
+    "@getoutreach/grpc-client": "^2.4.0",
+    "@grpc/grpc-js": "1.8.22",
     "@types/google-protobuf": "^3.15.0",
     "google-protobuf": "^3.15.0",
     "ts-enum-util": "^4.0.2",
