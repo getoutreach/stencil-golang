@@ -1,20 +1,20 @@
-version: v1.47.1-rc.3
+version: v1.47.1
 modules:
     - name: github.com/getoutreach/devbase
       url: https://github.com/getoutreach/devbase
-      version: v2.41.0-rc.8
+      version: v2.41.0
     - name: github.com/getoutreach/stencil-base
       url: https://github.com/getoutreach/stencil-base
-      version: v0.22.0-rc.1
+      version: v0.22.0
     - name: github.com/getoutreach/stencil-circleci
       url: https://github.com/getoutreach/stencil-circleci
-      version: v1.21.0-rc.2
+      version: v1.21.0
     - name: github.com/getoutreach/stencil-golang
       url: file://./
       version: local
     - name: github.com/getoutreach/stencil-template-base
       url: https://github.com/getoutreach/stencil-template-base
-      version: v0.6.0-rc.1
+      version: v0.6.0-rc.2
 files:
     - name: .circleci/config.yml
       template: .circleci/config.yml.tpl
