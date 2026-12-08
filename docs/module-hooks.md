@@ -15,7 +15,7 @@ Add a dependency to this service. This dependency will be ignored by dependency 
 > [!NOTE]
 > Optional dependencies can also be defined with this hook, as `go mod tidy` will prune any unused dependencies.
 
-Dependencies are keyed by name. An entry replaces a dependency with the same name that stencil-golang adds itself. If several `go_modules` entries have the same name and different versions, the highest semantic version is used. For `js_modules` and `js_modules_dev`, version ranges cannot be ordered, so entries with the same name and different versions fail the render with an error that names the hook and the versions. The generated `.github/dependabot.yml` and `api/clients/node/package.hjson` list dependencies in alphabetical order.
+Dependencies are keyed by name. If several `go_modules` entries have the same name and different versions, or an entry has the same name as a dependency that stencil-golang adds itself, the highest semantic version is used. For `js_modules` and `js_modules_dev`, an entry replaces a dependency with the same name that stencil-golang adds itself. Version ranges cannot be ordered, so entries with the same name and different versions fail the render with an error that names the hook and the versions. The generated `.github/dependabot.yml` and `api/clients/node/package.hjson` list dependencies in alphabetical order.
 
 ```yaml
 {{- define "deps" -}}

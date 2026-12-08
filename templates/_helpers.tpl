@@ -127,15 +127,22 @@ secrets:
 {{- end }}
 
 # Adds the entries of a module hook to the "into" map of dependencies keyed by
-# name. An entry replaces a built-in dependency with the same name. Entries with
-# the same name and different versions are resolved the same way in every run,
-# whatever the order of the modules. If "highest" is set, the highest semantic
-# version wins. Versions that are equal as semantic versions, such as v2.0.0 and
-# v2.0.0+incompatible, resolve to the first one in alphabetical order. Otherwise
-# the render fails, because version ranges cannot be ordered.
+# name. Entries with the same name and different versions are resolved the same
+# way in every run, whatever the order of the modules. If "highest" is set, the
+# highest semantic version wins, including the version of a built-in dependency
+# with the same name, so a hook cannot lower it. Versions that are equal as
+# semantic versions, such as v2.0.0 and v2.0.0+incompatible, resolve to the first
+# one in alphabetical order. Otherwise an entry replaces a built-in dependency
+# with the same name, and the render fails if the entries of the hook disagree,
+# because version ranges cannot be ordered.
 {{- define "addDependencyHook" }}
 {{- $_ := "" }}
 {{- $versions := dict }}
+{{- if $.highest }}
+{{- range $name, $d := $.into }}
+{{- $_ = set $versions $name (list (toString $d.version)) }}
+{{- end }}
+{{- end }}
 {{- range stencil.GetModuleHook .hook }}
 {{- $known := get $versions .name | default (list) }}
 {{- if not (has (toString .version) $known) }}
