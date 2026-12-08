@@ -19,10 +19,11 @@ import (
 // change module hooks, so it is safe to keep in the templates directory.
 const dependenciesOutput = "testdata/dependencies/dependencies.txt.tpl"
 
-// dependencyHooks adds dependencies through module hooks. v1.10.0 must win over
-// v1.9.0, which it does only if versions are compared as semantic versions and
-// not as text. A hook must not lower the version of a built-in dependency, such
-// as the stencil-golang/pkg entry.
+// dependencyHooks adds dependencies through module hooks. The a.example/alpha
+// entries check that v1.10.0 wins over v1.9.0, which needs a semantic version
+// comparison. The stencil-golang/pkg entry checks that a hook cannot lower the
+// version of a built-in dependency. The node entries with two versions check
+// that a conflict is reported and that the first version is used.
 const dependencyHooks = `{{- $_ := file.Skip "Test file" }}
 {{- $_ = stencil.AddToModuleHook "github.com/getoutreach/stencil-golang" "go_modules" (list
   (dict "name" "z.example/zed" "version" "v1.0.0")
@@ -35,10 +36,12 @@ const dependencyHooks = `{{- $_ := file.Skip "Test file" }}
   (dict "name" "github.com/getoutreach/stencil-golang/pkg" "version" "v0.0.0-20200101000000-000000000000")) }}
 {{- $_ = stencil.AddToModuleHook "github.com/getoutreach/stencil-golang" "js_modules" (list
   (dict "name" "@scope/zed" "version" "^1.0.0")
-  (dict "name" "@scope/alpha" "version" "^2.0.0")) }}
+  (dict "name" "@scope/alpha" "version" "^2.0.0")
+  (dict "name" "@scope/alpha" "version" "^1.0.0")) }}
 {{- $_ = stencil.AddToModuleHook "github.com/getoutreach/stencil-golang" "js_modules_dev" (list
   (dict "name" "zeta" "version" "^1.0.0")
-  (dict "name" "alpha" "version" "^2.0.0")) }}
+  (dict "name" "alpha" "version" "^2.0.0")
+  (dict "name" "alpha" "version" "^1.0.0")) }}
 `
 
 // conflictingNodeHooks adds two versions of the same node dependency.
@@ -67,18 +70,30 @@ func TestDependenciesFromModuleHooks(t *testing.T) {
 
 func TestDependabotWithModuleHooks(t *testing.T) {
 	hooks := writeHookTemplate(t, "hooks.tpl", dependencyHooks)
-	st := newStencilTest(t, ".github/dependabot.yml.tpl", map[string]any{
-		"service":           true,
-		"serviceActivities": []any{"grpc"},
-		"grpcClients":       []any{"node"},
-	}, hooks)
+	st := newStencilTest(t, ".github/dependabot.yml.tpl", nodeClientArgs, hooks)
 	st.Run(stenciltest.RegenerateSnapshots())
 }
 
-func TestDependenciesConflictingNodeModuleHooks(t *testing.T) {
+// nodeClientArgs enable the generation of the Node.js gRPC client.
+var nodeClientArgs = map[string]any{
+	"service":           true,
+	"serviceActivities": []any{"grpc"},
+	"grpcClients":       []any{"node"},
+}
+
+func TestPackageHjsonConflictingNodeModuleHooks(t *testing.T) {
 	hooks := writeHookTemplate(t, "hooks.tpl", conflictingNodeHooks)
-	st := newStencilTest(t, dependenciesOutput, nil, hooks)
+	st := newStencilTest(t, "api/clients/node/package.hjson.tpl", nodeClientArgs, hooks)
 	st.ErrorContains("conflicting versions")
+	st.Run(false)
+}
+
+// A repository without the Node.js client does not write the versions, so it
+// must not fail because of conflicting node dependencies. The snapshot only
+// shows that the render succeeds, because stenciltest does not apply file.Skip.
+func TestNoNodeClientIgnoresConflictingNodeModuleHooks(t *testing.T) {
+	hooks := writeHookTemplate(t, "hooks.tpl", conflictingNodeHooks)
+	st := newStencilTest(t, "api/clients/node/package.hjson.tpl", nil, hooks)
 	st.Run(false)
 }
 

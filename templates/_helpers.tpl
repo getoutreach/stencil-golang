@@ -51,14 +51,23 @@
 {{- .Config.Name | replace "_" "-" | title | replace "-" "" -}}
 {{- end }}
 
-# Skips the current file if a Node.js gRPC client shouldn't be generated
-# {{- $_ := stencil.ApplyTemplate "skipGrpcClient" "node" -}}
-{{- define "skipGrpcClient" }}
+# Returns "true" if the gRPC client for the given language should be generated,
+# and nothing otherwise. A template that skips its file still runs to the end,
+# so use this to guard work that must only happen when the file is generated.
+{{- define "grpcClientEnabled" }}
 {{- $grpcClient := . }}
 {{- $serviceActivities := (stencil.Arg "serviceActivities") }}
 {{- $grpcClients := (stencil.Arg "grpcClients") }}
-{{- if not (and (or (not (stencil.Arg "service")) (has "grpc" $serviceActivities)) (has $grpcClient $grpcClients)) }}
-  {{ $_ := file.Skip (printf "Not a gRPC service/library, or %s client not specified in grpcClients" $grpcClient) }}
+{{- if and (or (not (stencil.Arg "service")) (has "grpc" $serviceActivities)) (has $grpcClient $grpcClients) }}
+{{- print "true" }}
+{{- end }}
+{{- end }}
+
+# Skips the current file if a Node.js gRPC client shouldn't be generated
+# {{- $_ := stencil.ApplyTemplate "skipGrpcClient" "node" -}}
+{{- define "skipGrpcClient" }}
+{{- if not (stencil.ApplyTemplate "grpcClientEnabled" .) }}
+  {{ $_ := file.Skip (printf "Not a gRPC service/library, or %s client not specified in grpcClients" .) }}
 {{- end }}
 {{- end }}
 
@@ -133,8 +142,9 @@ secrets:
 # with the same name, so a hook cannot lower it. Versions that are equal as
 # semantic versions, such as v2.0.0 and v2.0.0+incompatible, resolve to the first
 # one in alphabetical order. Otherwise an entry replaces a built-in dependency
-# with the same name, and the render fails if the entries of the hook disagree,
-# because version ranges cannot be ordered.
+# with the same name. Version ranges cannot be ordered, so if the entries of the
+# hook disagree, the first version in alphabetical order is used and a message
+# is added to the "conflicts" map for the templates that use the version.
 {{- define "addDependencyHook" }}
 {{- $_ := "" }}
 {{- $versions := dict }}
@@ -153,13 +163,14 @@ secrets:
 {{- $sorted := sortAlpha $known }}
 {{- $version := index $sorted 0 }}
 {{- if gt (len $sorted) 1 }}
-{{- if not $.highest }}
-{{- fail (printf "module hook %q has conflicting versions for %q: %s" $.hook $name (join ", " $sorted)) }}
-{{- end }}
+{{- if $.highest }}
 {{- range $sorted }}
 {{- if gt ((semver .).Compare (semver $version)) 0 }}
 {{- $version = . }}
 {{- end }}
+{{- end }}
+{{- else }}
+{{- $_ = set $.conflicts (printf "module hook %q has conflicting versions for %q: %s" $.hook $name (join ", " $sorted)) true }}
 {{- end }}
 {{- end }}
 {{- $_ = set $.into $name (dict "version" $version) }}
@@ -167,12 +178,16 @@ secrets:
 {{- end }}
 
 # Dependencies for the service. Entries are keyed by name, so ranging over them
-# gives a sorted and deterministic order.
+# gives a sorted and deterministic order. The "conflicts" list describes node
+# dependencies that module hooks request with different versions. Only a
+# template that writes those versions needs to fail when the list is not empty.
 {{- define "dependencies" }}
 {{- $deps := stencil.ApplyTemplate "staticDependencies" | fromYaml }}
+{{- $conflicts := dict }}
 {{- $_ := stencil.ApplyTemplate "addDependencyHook" (dict "hook" "go_modules" "into" $deps.go "highest" true) }}
-{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules" "into" $deps.nodejs.dependencies) }}
-{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules_dev" "into" $deps.nodejs.devDependencies) }}
+{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules" "into" $deps.nodejs.dependencies "conflicts" $conflicts) }}
+{{- $_ = stencil.ApplyTemplate "addDependencyHook" (dict "hook" "js_modules_dev" "into" $deps.nodejs.devDependencies "conflicts" $conflicts) }}
+{{- $_ = set $deps "conflicts" (keys $conflicts | sortAlpha) }}
 {{- toYaml $deps }}
 {{- end }}
 
