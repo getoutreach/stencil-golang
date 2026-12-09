@@ -55,21 +55,21 @@ const conflictingNodeHooks = `{{- $_ := file.Skip "Test file" }}
 // directory and returns its path. Stencil renders every template in the
 // templates directory of a module, so a template that adds module hooks must
 // not be kept there: a repository that uses this module would get its hooks.
-func writeHookTemplate(t *testing.T, name, contents string) string {
+func writeHookTemplate(t *testing.T, contents string) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), name)
+	path := filepath.Join(t.TempDir(), "hooks.tpl")
 	assert.NilError(t, os.WriteFile(path, []byte(contents), 0o600))
 	return path
 }
 
 func TestDependenciesFromModuleHooks(t *testing.T) {
-	hooks := writeHookTemplate(t, "hooks.tpl", dependencyHooks)
+	hooks := writeHookTemplate(t, dependencyHooks)
 	st := newStencilTest(t, dependenciesOutput, nil, hooks)
 	st.Run(stenciltest.RegenerateSnapshots())
 }
 
 func TestDependabotWithModuleHooks(t *testing.T) {
-	hooks := writeHookTemplate(t, "hooks.tpl", dependencyHooks)
+	hooks := writeHookTemplate(t, dependencyHooks)
 	st := newStencilTest(t, ".github/dependabot.yml.tpl", nodeClientArgs, hooks)
 	st.Run(stenciltest.RegenerateSnapshots())
 }
@@ -82,7 +82,7 @@ var nodeClientArgs = map[string]any{
 }
 
 func TestPackageHjsonConflictingNodeModuleHooks(t *testing.T) {
-	hooks := writeHookTemplate(t, "hooks.tpl", conflictingNodeHooks)
+	hooks := writeHookTemplate(t, conflictingNodeHooks)
 	st := newStencilTest(t, "api/clients/node/package.hjson.tpl", nodeClientArgs, hooks)
 	st.ErrorContains("conflicting versions")
 	st.Run(false)
@@ -92,7 +92,7 @@ func TestPackageHjsonConflictingNodeModuleHooks(t *testing.T) {
 // must not fail because of conflicting node dependencies. The snapshot only
 // shows that the render succeeds, because stenciltest does not apply file.Skip.
 func TestNoNodeClientIgnoresConflictingNodeModuleHooks(t *testing.T) {
-	hooks := writeHookTemplate(t, "hooks.tpl", conflictingNodeHooks)
+	hooks := writeHookTemplate(t, conflictingNodeHooks)
 	st := newStencilTest(t, "api/clients/node/package.hjson.tpl", nil, hooks)
 	st.Run(false)
 }
