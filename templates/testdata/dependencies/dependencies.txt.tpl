@@ -12,3 +12,7 @@ nodejs devDependencies:
 {{- range $name, $d := $deps.nodejs.devDependencies }}
   {{ $name }} {{ $d.version }}
 {{- end }}
+conflicts:
+{{- range $deps.conflicts }}
+  {{ . }}
+{{- end }}

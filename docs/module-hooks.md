@@ -15,7 +15,7 @@ Add a dependency to this service. This dependency will be ignored by dependency 
 > [!NOTE]
 > Optional dependencies can also be defined with this hook, as `go mod tidy` will prune any unused dependencies.
 
-Dependencies are keyed by name. If several `go_modules` entries have the same name and different versions, or an entry has the same name as a dependency that stencil-golang adds itself, the highest semantic version is used. For `js_modules` and `js_modules_dev`, an entry replaces a dependency with the same name that stencil-golang adds itself. Version ranges cannot be ordered, so entries with the same name and different versions fail the render with an error that names the hook and the versions. The generated `.github/dependabot.yml`, `api/clients/node/package.hjson` and the `require` block of a new `go.mod` list dependencies in alphabetical order. When `go.mod` already exists, stencil-golang keeps its order, raises versions in place, and appends new dependencies at the end.
+Dependencies are keyed by name. If several `go_modules` entries have the same name and different versions, or an entry has the same name as a dependency that stencil-golang adds itself, the highest semantic version is used. For `js_modules` and `js_modules_dev`, an entry replaces a dependency with the same name that stencil-golang adds itself. Version ranges cannot be ordered, so entries with the same name and different versions fail the render of `api/clients/node/package.hjson` with an error that names the hook and the versions. A repository that does not generate the Node.js client is not affected. The generated `.github/dependabot.yml`, `api/clients/node/package.hjson` and the `require` block of a new `go.mod` list dependencies in alphabetical order. When `go.mod` already exists, stencil-golang keeps its order, raises versions in place, and appends new dependencies at the end.
 
 ```yaml
 {{- define "deps" -}}
@@ -31,7 +31,7 @@ Dependencies are keyed by name. If several `go_modules` entries have the same na
 
 **File**: `_helpers.tpl`
 
-Equivalent `go_modules` but for JavaScript (node). Entries with the same name and different versions fail the render, as described under `go_modules`.
+Equivalent `go_modules` but for JavaScript (node). Entries with the same name and different versions fail the render of the Node.js client, as described under `go_modules`.
 
 ### `js_modules_dev`
 
@@ -39,7 +39,7 @@ Equivalent `go_modules` but for JavaScript (node). Entries with the same name an
 
 **File**: `_helpers.tpl`
 
-Equivalent `go_modules` but for JavaScript (node), dev dependencies. Entries with the same name and different versions fail the render, as described under `go_modules`.
+Equivalent `go_modules` but for JavaScript (node), dev dependencies. Entries with the same name and different versions fail the render of the Node.js client, as described under `go_modules`.
 
 ### `vaultSecrets`
 

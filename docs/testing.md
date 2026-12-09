@@ -17,6 +17,10 @@ Writing a unit test is simple, we provide nothing on top of the standard go test
 
 These are automatically executed during `make test`.
 
+## Writing a Template Test
+
+Stencil renders every `.tpl` file under `templates/` for each repository that uses this module, including files under `templates/testdata/`. A template that calls `file.Skip` still runs to the end, so its side effects still happen. A template under `templates/testdata/` must not call `stencil.AddToModuleHook` or `fail`, because that would change the generated files of those repositories or break their render. A test that needs module hooks writes a template to a temporary directory instead, as `writeHookTemplate` does in `templates/dependencies_test.go`.
+
 ## Writing an E2E Test
 
 An E2E test is still powered by the normal go testing framework, but we provide a few extra changes. E2E tests should go into the `e2e` folder in the root of the repository, creating it if it doesn't already exist. The reasoning behind this is that E2E tests are _not_ scoped to a single file / package and thus do not belong within the normal structure.

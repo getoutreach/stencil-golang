@@ -1,5 +1,10 @@
 {{- $_ := stencil.ApplyTemplate "skipGrpcClient" "node" -}}
 {{- $deps := stencil.ApplyTemplate "dependencies" | fromYaml -}}
+{{- if stencil.ApplyTemplate "grpcClientEnabled" "node" -}}
+{{- range $deps.conflicts -}}
+{{- fail . -}}
+{{- end -}}
+{{- end -}}
 {
   // This file is not automatically turned into package.json
   // In order to do so, run: `make gogenerate` in the root
