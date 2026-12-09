@@ -8,7 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
+	"regexp"
 	"testing"
 
 	"github.com/getoutreach/stencil/pkg/stenciltest"
@@ -97,11 +97,13 @@ func TestNoNodeClientIgnoresConflictingNodeModuleHooks(t *testing.T) {
 	st.Run(false)
 }
 
-// TestTestdataTemplatesDoNotAddModuleHooks makes sure that no template under
-// testdata changes module hooks. Stencil renders these templates in every
-// repository that uses this module, so module hooks added by them would end up
-// in the generated files of that repository.
-func TestTestdataTemplatesDoNotAddModuleHooks(t *testing.T) {
+// sideEffects matches the calls that change the output of other templates or
+// fail the render.
+var sideEffects = regexp.MustCompile(`AddToModuleHook|\bfail\b`)
+
+// TestTestdataTemplatesHaveNoSideEffects fails if a template under testdata adds
+// module hooks or fails the render. See writeHookTemplate for the reason.
+func TestTestdataTemplatesHaveNoSideEffects(t *testing.T) {
 	err := filepath.WalkDir("testdata", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || filepath.Ext(path) != ".tpl" {
 			return err
@@ -112,8 +114,9 @@ func TestTestdataTemplatesDoNotAddModuleHooks(t *testing.T) {
 			return err
 		}
 
-		assert.Check(t, !strings.Contains(string(contents), "AddToModuleHook"),
-			"%s adds module hooks, write it to a temporary directory in the test instead", path)
+		found := sideEffects.Find(contents)
+		assert.Check(t, found == nil,
+			"%s uses %q, write it to a temporary directory in the test instead", path, found)
 		return nil
 	})
 	assert.NilError(t, err)
