@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/getoutreach/httpx/pkg/handlers"
+	"{{ stencil.ApplyTemplate "httpxModule" }}/pkg/handlers"
 
   {{- $additionalImports := stencil.GetModuleHook "internal/http/additionalImports" }}
 	{{- if $additionalImports }}

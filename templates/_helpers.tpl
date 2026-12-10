@@ -100,6 +100,31 @@
 {{- list "github.com" .Runtime.Box.Org .Config.Name | join "/" }}
 {{- end }}
 
+# Returns the major version of github.com/getoutreach/httpx to use: "v1" if
+# the existing go.mod directly requires httpx v1 but not httpx/v2, "v2"
+# otherwise, including for new repositories.
+{{- define "httpxMajorVersion" }}
+{{- $version := "v2" }}
+{{- if stencil.Exists "go.mod" }}
+{{- $goMod := stencil.ReadFile "go.mod" }}
+{{- $requiresV1 := extensions.Call "github.com/getoutreach/stencil-golang.GoModRequiresDirectly" "go.mod" $goMod "github.com/getoutreach/httpx" }}
+{{- $requiresV2 := extensions.Call "github.com/getoutreach/stencil-golang.GoModRequiresDirectly" "go.mod" $goMod "github.com/getoutreach/httpx/v2" }}
+{{- if and $requiresV1 (not $requiresV2) }}
+{{- $version = "v1" }}
+{{- end }}
+{{- end }}
+{{- $version }}
+{{- end }}
+
+# Returns the module path of the httpx major version to use.
+{{- define "httpxModule" }}
+{{- if eq (stencil.ApplyTemplate "httpxMajorVersion") "v1" }}
+{{- print "github.com/getoutreach/httpx" }}
+{{- else }}
+{{- print "github.com/getoutreach/httpx/v2" }}
+{{- end }}
+{{- end }}
+
 # Service names may have hyphens in them, but Golang structs and Protobuf
 # services may NOT have hyphens in their name. To keep generated code valid,
 # convert the service name 'example-service' into 'ExampleService' for
@@ -211,8 +236,13 @@ go:
     version: v1.218.0
 {{- end }}
 {{- if has "http" (stencil.Arg "serviceActivities") }}
+{{- if eq (stencil.ApplyTemplate "httpxMajorVersion") "v1" }}
   github.com/getoutreach/httpx:
     version: v1.17.7
+{{- else }}
+  github.com/getoutreach/httpx/v2:
+    version: v2.0.5
+{{- end }}
 {{- end }}
 
 {{- if stencil.Arg "commands" }}

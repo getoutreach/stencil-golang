@@ -1,0 +1,91 @@
+(*codegen.File)(
+// Copyright 2026 Outreach Corporation. All Rights Reserved.
+
+// Description: This file exposes the private HTTP service for testing.
+// Managed: true
+
+package testing //nolint:nolintlint,revive // Why: We allow [-_].
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+
+	"github.com/getoutreach/httpx/pkg/handlers"
+
+	// Place any extra imports for your service code here.
+	// <<Stencil::Block(imports)>>
+
+	// <</Stencil::Block>>
+)
+
+// PrivateHTTPDependencies is used to inject dependencies into the HTTPService service
+// activity. Great examples of integrations to be placed into here would be a database
+// connection or perhaps a redis client that the service activity needs to use.
+type PrivateHTTPDependencies struct{
+    // <<Stencil::Block(privateHTTPDependencies)>>
+
+	  // <</Stencil::Block>>
+}
+
+// HTTPService handles internal http requests, suchs as metrics, health
+// and readiness checks. This is required for ALL services to have.
+type HTTPService struct {
+	handlers.Service
+
+	cfg *Config
+  deps *PrivateHTTPDependencies
+}
+
+// NewHTTPService creates a new HTTPService service activity.
+func NewHTTPService(cfg *Config, deps *PrivateHTTPDependencies) *HTTPService {
+	  return &HTTPService{
+        cfg: cfg,
+        deps: deps,
+    }
+}
+
+// Run is the entrypoint for the HTTPService serviceActivity.
+func (s *HTTPService) Run(ctx context.Context) error {
+	// create a http handler (handlers.Service does metrics, health etc)
+	// <<Stencil::Block(privatehandler)>>
+s.App = http.NotFoundHandler()
+	// <</Stencil::Block>>
+	return s.Service.Run(ctx, fmt.Sprintf("%s:%d", s.cfg.ListenHost, s.cfg.HTTPPort))
+}
+// PublicHTTPDependencies is used to inject dependencies into the PublicHTTPService
+// service activity. Great examples of integrations to be placed into here would be
+// a database connection or perhaps a redis client that the service activity needs to
+// use.
+type PublicHTTPDependencies struct{
+    // <<Stencil::Block(publicHTTPDependencies)>>
+
+	  // <</Stencil::Block>>
+}
+
+// PublicHTTPService handles public http service calls.
+type PublicHTTPService struct {
+	  handlers.PublicService
+
+	  cfg *Config
+    deps *PublicHTTPDependencies
+}
+
+// NewPublicHTTPService creates a new PublicHTTPService service activity.
+func NewPublicHTTPService(cfg *Config, deps *PublicHTTPDependencies) *PublicHTTPService {
+	  return &PublicHTTPService{
+        cfg: cfg,
+        deps: deps,
+    }
+}
+
+// Run starts the HTTP service at the host/port specified in the config.
+func (s *PublicHTTPService) Run(ctx context.Context) error {
+	// set your public handler here.
+	// <<Stencil::Block(publichandler)>>
+s.App = Handler()
+	// <</Stencil::Block>>
+
+	return s.PublicService.Run(ctx, fmt.Sprintf("%s:%d", s.cfg.ListenHost, s.cfg.PublicHTTPPort))
+}
+)

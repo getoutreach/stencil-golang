@@ -19,7 +19,7 @@ import (
 {{- .}}
 {{- end }}
 
-	"github.com/getoutreach/httpx/pkg/handlers"
+	"{{ stencil.ApplyTemplate "httpxModule" }}/pkg/handlers"
 	"github.com/getoutreach/gobox/pkg/events"
 	"github.com/getoutreach/gobox/pkg/log"
 	"github.com/gorilla/mux"
