@@ -62,6 +62,8 @@ func (*StencilGolangPlugin) ExecuteTemplateFunction(t *apiv1.TemplateFunctionExe
 		return modfile.Parse(fileName, []byte(modFile), nil)
 	case "MergeGoMod":
 		return MergeGoMod(t)
+	case "GoModRequiresDirectly":
+		return GoModRequiresDirectly(t)
 	default:
 		return nil, fmt.Errorf("%w: %q", ErrUnknownFunction, t.Name)
 	}
@@ -78,6 +80,10 @@ func (*StencilGolangPlugin) GetTemplateFunctions() ([]*apiv1.TemplateFunction, e
 		{
 			Name:              "MergeGoMod",
 			NumberOfArguments: 4,
+		},
+		{
+			Name:              "GoModRequiresDirectly",
+			NumberOfArguments: 3,
 		},
 	}, nil
 }
