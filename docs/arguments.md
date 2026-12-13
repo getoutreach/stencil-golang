@@ -102,6 +102,13 @@ The level of rules to apply for the [lintroller](https://github.com/getoutreach/
 
 A list of Vault key paths to use for this service. These secrets will be pulled on deployment time and stored in a Kubernetes secret with the `basename` of the path.
 
+## `terraform.datadog.enabled`
+
+**Type**: `bool`
+**Default**: `false`
+
+When `false`, the Datadog OpenMetrics scrape annotations and `_metricsAllowlist` are left out of `deployments/<app>/<app>.jsonnet`, whatever `metrics` is set to. Set it to `true` to keep scraping into Datadog. `stencil-outreach` reads the same argument to remove its generated Datadog files.
+
 ## `terraform.datadog.http.latency.count.highCount`
 
 **Type**: `number`
