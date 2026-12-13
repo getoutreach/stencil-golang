@@ -157,10 +157,6 @@ local all = {
 				{{- if eq "opentelemetry" (stencil.Arg "tracing") }}
 				CollectorEndpoint: if isLocalDev then '' else 'otel-collector-singleton.monitoring.svc.cluster.local:4317',
 				{{- end }}
-				Endpoint: 'api.honeycomb.io',
-				APIKey: {
-					Path: '/run/secrets/outreach.io/honeycomb/apiKey',
-				},
 				Dataset: if isDev then 'dev' else 'outreach',
 				SamplePercent: if isDev then 100 else 0.25,
 			},

@@ -50,7 +50,6 @@ import (
 	"github.com/sirupsen/logrus"
 	gcli "github.com/getoutreach/gobox/pkg/cli"
 	{{ $urfaveImport | quote }}
-	"github.com/getoutreach/gobox/pkg/cfg"
 
 	{{- $additionalImports := stencil.GetModuleHook "cli.additionalImports" }}
 	{{- if $additionalImports }}
@@ -69,24 +68,9 @@ import (
 )
 {{- if not .opts.delibird }}
 
-// HoneycombTracingKey gets set by the Makefile at compile-time which is pulled
-// down by devconfig.sh.
-var HoneycombTracingKey = "NOTSET" //nolint:gochecknoglobals // Why: We can't compile in things as a const.
-
 // TeleforkAPIKey gets set by the Makefile at compile-time which is pulled
 // down by devconfig.sh.
 var TeleforkAPIKey = "NOTSET" //nolint:gochecknoglobals // Why: We can't compile in things as a const.
-
-// <<Stencil::Block(honeycombDataset)>>
-{{- if file.Block "honeycombDataset" }}
-{{ file.Block "honeycombDataset" }}
-{{- else }}
-
-// HoneycombDataset is a constant denoting the dataset where traces should be stored
-// in Honeycomb.
-const HoneycombDataset = ""
-{{- end }}
-// <</Stencil::Block>>
 {{- end }}
 
 // <<Stencil::Block(global)>>
@@ -154,10 +138,6 @@ func main() {
 			UseDelibird: true,
 			{{- else }}
 			Disabled: {{ not $telemetryEnabled }},
-			Otel: gcli.TelemetryOtelConfig{
-				Dataset:         HoneycombDataset,
-				HoneycombAPIKey: cfg.SecretData(HoneycombTracingKey),
-			},
 			{{- end }}
 		},
 	})

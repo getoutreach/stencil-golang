@@ -13,7 +13,6 @@ import (
 	"github.com/sirupsen/logrus"
 	gcli "github.com/getoutreach/gobox/pkg/cli"
 	"github.com/urfave/cli/v2"
-	"github.com/getoutreach/gobox/pkg/cfg"
 
 	// Place any extra imports for your startup code here
 	// <<Stencil::Block(imports)>>
@@ -21,20 +20,9 @@ import (
 	// <</Stencil::Block>>
 )
 
-// HoneycombTracingKey gets set by the Makefile at compile-time which is pulled
-// down by devconfig.sh.
-var HoneycombTracingKey = "NOTSET" //nolint:gochecknoglobals // Why: We can't compile in things as a const.
-
 // TeleforkAPIKey gets set by the Makefile at compile-time which is pulled
 // down by devconfig.sh.
 var TeleforkAPIKey = "NOTSET" //nolint:gochecknoglobals // Why: We can't compile in things as a const.
-
-// <<Stencil::Block(honeycombDataset)>>
-
-// HoneycombDataset is a constant denoting the dataset where traces should be stored
-// in Honeycomb.
-const HoneycombDataset = ""
-// <</Stencil::Block>>
 
 // <<Stencil::Block(global)>>
 
@@ -76,10 +64,6 @@ func main() {
 		Logger:    log,
 		Telemetry: gcli.TelemetryConfig{
 			Disabled: false,
-			Otel: gcli.TelemetryOtelConfig{
-				Dataset:         HoneycombDataset,
-				HoneycombAPIKey: cfg.SecretData(HoneycombTracingKey),
-			},
 		},
 	})
 })
