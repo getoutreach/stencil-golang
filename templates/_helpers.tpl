@@ -195,7 +195,7 @@ secrets:
 {{- define "staticDependencies" }}
 go:
   github.com/getoutreach/gobox:
-    version: v1.120.1
+    version: v1.126.1
   github.com/getoutreach/stencil-golang/pkg:
     # To obtain, set `github.com/getoutreach/stencil-golang/pkg` to 'main'
     # in a go.mod and run `go mod tidy`.
