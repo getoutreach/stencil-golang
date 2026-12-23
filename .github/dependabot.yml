@@ -12,8 +12,8 @@ updates:
     # stencil-golang managed dependencies
     ignore:
       - dependency-name: github.com/getoutreach/gobox
-      - dependency-name: github.com/getoutreach/stencil-golang/pkg
       - dependency-name: github.com/getoutreach/stencil
+      - dependency-name: github.com/getoutreach/stencil-golang/pkg
       ## <<Stencil::Block(dependabotGoIgnore)>>
 
       ## <</Stencil::Block>>

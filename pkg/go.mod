@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/KimMachineGun/automemlimit v1.0.0
-	github.com/getoutreach/gobox v1.121.0
+	github.com/getoutreach/gobox v1.126.1
 	go.uber.org/automaxprocs v1.6.0
 )
 
