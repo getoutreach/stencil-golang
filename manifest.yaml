@@ -113,6 +113,11 @@ arguments:
         - dual
     description: Metrics collector to use (supports opentelemetry and datadog)
     default: datadog
+  terraform.datadog.enabled:
+    schema:
+      type: boolean
+    default: false
+    description: When false, leaves out the Datadog OpenMetrics scrape annotations, whatever metrics is set to. stencil-outreach reads the same argument to remove its generated Datadog files.
   tracing:
     schema:
       type: string

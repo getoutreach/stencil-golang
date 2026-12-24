@@ -34,13 +34,13 @@ func TestRenderDeploymentConfig(t *testing.T) {
 }
 
 func TestRenderDeploymentJsonnet(t *testing.T) {
-	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", map[string]any{
+	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", datadogEnabled(map[string]any{
 		"mixins": []any{"c", "b", "a"}, // These should be sorted alphabetically in the snapshot
-	})
+	}))
 }
 
 func TestRenderDeploymentJsonnet_Canary(t *testing.T) {
-	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", map[string]any{
+	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", datadogEnabled(map[string]any{
 		"deployment": map[string]any{
 			"strategy": "canary",
 		},
@@ -50,22 +50,22 @@ func TestRenderDeploymentJsonnet_Canary(t *testing.T) {
 			"grpc",
 		},
 		"slack": "hello",
-	})
+	}))
 }
 
 func TestRenderDeploymentJsonnet_Canary_emptyServiceActivities(t *testing.T) {
-	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", map[string]any{
+	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", datadogEnabled(map[string]any{
 		"deployment": map[string]any{
 			"strategy": "canary",
 		},
 		"service":           true,
 		"serviceActivities": []any{},
 		"slack":             "hello",
-	})
+	}))
 }
 
 func TestRenderDeploymentJsonnetWithHPA(t *testing.T) {
-	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", map[string]any{
+	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", datadogEnabled(map[string]any{
 		"hpa": map[string]any{
 			"enabled":        true,
 			"cpuUtilization": 50,
@@ -92,16 +92,31 @@ func TestRenderDeploymentJsonnetWithHPA(t *testing.T) {
 			},
 		},
 		"enableReloader": true,
-	})
+	}))
 }
 
 func TestRenderDeploymentJsonnet_AdditionalAllowedMetrics(t *testing.T) {
-	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", map[string]any{
+	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", datadogEnabled(map[string]any{
 		"additionalAllowedMetrics": []any{
 			"my_custom_counter",
 			"my_custom_histogram_bucket",
 		},
+	}))
+}
+
+// TestRenderDeploymentJsonnet_DatadogDisabled asserts that the Datadog scrape
+// annotations are left out by default, even when metrics asks for Datadog.
+func TestRenderDeploymentJsonnet_DatadogDisabled(t *testing.T) {
+	assertTemplateSnapshot(t, "deployments/appname/app.jsonnet.tpl", map[string]any{
+		"metrics":                  "dual",
+		"additionalAllowedMetrics": []any{"my_custom_counter"},
 	})
+}
+
+// datadogEnabled sets terraform.datadog.enabled to true in args and returns them.
+func datadogEnabled(args map[string]any) map[string]any {
+	args["terraform"] = map[string]any{"datadog": map[string]any{"enabled": true}}
+	return args
 }
 
 func TestRenderDeploymentOverride(t *testing.T) {

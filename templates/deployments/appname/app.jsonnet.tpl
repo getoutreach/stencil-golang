@@ -1,4 +1,5 @@
 {{- $appName  := .Config.Name }}
+{{- $datadogDisabled := not (stencil.Arg "terraform.datadog.enabled") }}
 {{- $_ := stencil.ApplyTemplate "skipIfNotService" -}}
 {{- $_ := file.SetPath (printf "deployments/%s/%s.jsonnet" .Config.Name .Config.Name) }}
 // {{ stencil.ApplyTemplate "copyright" }}
@@ -75,6 +76,8 @@ local all = {
 		},
 	},
 
+	{{- if not $datadogDisabled }}
+
 	// This variable contains all metrics used in Datadog.
 	// Use `additionalAllowedMetrics` stencil argument to manually add metrics to this list.
 	{{- $metricsHook := stencil.GetModuleHook "metrics-allowlist" }}
@@ -90,6 +93,7 @@ local all = {
 		'{{ . }}',
 		{{- end }}
 	],
+	{{- end }}
 
 	service: ok.Service(app.name, app.namespace) {
 		target_pod:: $.deployment.spec.template,
@@ -252,7 +256,7 @@ local all = {
 						'tollgate.outreach.io/group': app.name,
 						'tollgate.outreach.io/port': '5000',
 						{{- end }}
-						{{- if or (eq "datadog" (stencil.Arg "metrics")) (eq "dual" (stencil.Arg "metrics")) }}
+						{{- if and (not $datadogDisabled) (or (eq "datadog" (stencil.Arg "metrics")) (eq "dual" (stencil.Arg "metrics"))) }}
 						datadog_prom_instances_:: [
 							{
 								prometheus_url: 'http://%%host%%:' +
